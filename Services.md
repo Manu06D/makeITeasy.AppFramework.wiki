@@ -1,4 +1,4 @@
-Services host business logic and interaction with repositories.
+Services host business logic and interaction with repositories. Service is entity based.
 
 Services are classes that inherit from _BaseEntityService_ . By default, they have the following methods : 
 * GetByID, get the entity according his key
@@ -8,3 +8,9 @@ Services are classes that inherit from _BaseEntityService_ . By default, they ha
 * UpdateAsync, update the whole entity
 * UpdatePropertiesAsync, update some properties of the entity
 * IsValid, check the entity against model validator. Raise an exception if validator is not found.
+
+```
+public class MyModelService : BaseEntityService<MyModel>, IMyModelService
+{
+}
+```
