@@ -23,3 +23,23 @@ public class MyModelValidator : AbstractValidator<MyModel>
     }
 }
 ```
+
+For models and mapping, _IMapFrom<T>_ helps you to define automapper profile in the target class. The _Mapping_ method is not mandatory if your mapping is implicit.
+
+```
+public class SmallCarInfo : IMapFrom<Car>
+{
+    public long ID { get; set; }
+    public string Name { get; set; }
+    public string CustomField { get; set; }
+
+    public void Mapping(Profile profile)
+    {
+        if (profile != null)
+        {
+            profile.CreateMap<Car, SmallCarInfo>()
+                .ForMember(dest => dest.CustomField , src => src.MapFrom(x => .... ))
+        }
+    }
+}
+```
