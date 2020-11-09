@@ -31,17 +31,34 @@ INNER JOIN "Country" AS "c0" ON "b"."CountryID" = "c0"."ID"
 
 Projection is used for mapping a database entity to another object. Projection will only take properties that are useful for the mapping, ignoring the other. 
 
-SmallCarInfo is a class with only ID and Name as properties. The sql query is :
+SmallCarInfo is a class with only ID and Name as properties. So the call to this code 
 
 `carService.QueryWithProjectionAsync<SmallCarInfo>(new BaseCarQuery() { });`
+
+
+wil generate the following query : 
 
 ```
 SELECT "c"."ID", "c"."Name" FROM "Car" AS "c"
 ```
 
+Note that only mapped properties are part of the select.
+
 **Projection with functions**
 
-Previously, the framework starts to show a beginning of intelligence. We can introduce function to add more consistency. 
+As explained above, projection optimize the generated sql, mainly on the returned properties. We can go a little bit further with the use of functions. On the Car object, we add a property, automatically computed : if the release year of the car is above 2000, then the bool IsCurrentCentury is true. Because it's not just a mapping, we must add the attribute Computed so that code knows he has to work smarter.
+
+```
+[Computed]
+public bool CurrentCentury => ReleaseYear >= 2000;
+```
+
+The generated sql for this projection with a computed field is : 
+```
+SELECT "c"."ReleaseYear" >= 2000 AS "CurrentCentury", "c"."ID", "c"."Name"
+FROM "Car" AS "c"
+```
+
 
 
 **Counting**
