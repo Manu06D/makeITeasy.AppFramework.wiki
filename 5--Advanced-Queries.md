@@ -53,13 +53,39 @@ As explained above, projection optimize the generated sql, mainly on the returne
 public bool CurrentCentury => ReleaseYear >= 2000;
 ```
 
-The generated sql for this projection with a computed field is : 
+The generated sql for this projection with a computed field is and the projected object will have the bool set. 
 ```
 SELECT "c"."ReleaseYear" >= 2000 AS "CurrentCentury", "c"."ID", "c"."Name"
 FROM "Car" AS "c"
 ```
+This only works on mapping a property based on simple function.
 
+Filtering on a function is a little bit more tricky. On the entity object, we must define a function and a property. The following example add a new property IsModernCar based on a function that checks if the release year is greather than 2000.
 
+```
+public partial class Car : IBaseEntity
+{
+    public object DatabaseID => Id;
+
+    public static Expression<Func<Car, bool>> ModernCarFunction => (x) => x.ReleaseYear > 2000;
+
+    public bool IsModernCar => ModernCarFunction.Compile()(this);
+}
+```
+The function is now usable on a query : 
+```
+await carService.QueryAsync(QueryBuilder.Create<BaseCarQuery, Car>().Where(Car.ModernCarFunction).Build());
+```
+
+and the sql result will be 
+
+```
+SELECT "c"."ID", "c"."BrandId", "c"."CreationDate", "c"."LastModificationDate", "c"."Name", "c"."ReleaseYear"
+FROM "Car" AS "c"
+WHERE "c"."ReleaseYear" > 2000
+```
+
+This is useful to keep at one place some entity logic
 
 **Counting**
 
